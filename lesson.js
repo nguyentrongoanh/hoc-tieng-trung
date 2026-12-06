@@ -79,7 +79,7 @@
   }
 
   // ---------- Điều hướng view ----------
-  const VIEW_IDS = { today: "viewToday", lesson: "viewLesson", conversation: "viewConversation", sentences: "viewSentences", decks: "viewDecks", manage: "viewManage", mastery: "viewMastery", progress: "viewProgress", settings: "viewSettings", phrases: "viewPhrases" };
+  const VIEW_IDS = { today: "viewToday", lesson: "viewLesson", conversation: "viewConversation", sentences: "viewSentences", decks: "viewDecks", manage: "viewManage", mastery: "viewMastery", progress: "viewProgress", settings: "viewSettings", phrases: "viewPhrases", reading: "viewReading" };
   function setView(name) {
     if (name !== "decks") {
       document.body.classList.remove("study-focus");
