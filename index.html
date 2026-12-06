@@ -60,7 +60,7 @@
   </section>
 
 <section class="view" id="viewReading" aria-label="Đọc hội thoại" hidden>
-<h2 class="view-title">📖 Đọc hội thoại</h2><p class="muted">10 đoạn vui dành cho người mới · Đọc chữ Hán trước, mở nghĩa khi cần. Không có phiên âm.</p>
+<h2 class="view-title">📖 Đọc hội thoại</h2><p class="muted">10 đoạn vui dành cho người mới · Đọc chữ Hán trước, mở nghĩa khi cần. Bật Pinyin khi cần; nghe từng câu hoặc cả đoạn.</p>
 <div id="readingLessons"></div></section>
 <style>
 #readingLessons{display:grid;gap:12px;max-width:760px;margin:auto}
@@ -70,6 +70,10 @@
 #readingLessons .reading-line{padding:12px 0;border-bottom:1px solid rgba(128,128,128,.2)}
 #readingLessons .reading-line:nth-child(even){padding-left:12px}
 #readingLessons .reading-line p{margin:0 0 4px}
+#readingLessons .reading-controls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#readingLessons .reading-controls button{font-size:14px;padding:8px 12px}
+#readingLessons .reading-pinyin{font-size:17px;line-height:1.5;opacity:.85}
+#readingLessons [hidden]{display:none!important}
 #readingLessons .reading-vi{font-size:15px;line-height:1.5}
 #readingLessons .reading-vocab{margin-top:16px}
 #readingLessons .reading-vocab button{margin:4px;padding:8px 12px;white-space:normal}
@@ -409,15 +413,42 @@
 <script>
 (() => {
 const stories=[["懒猫","Con mèo lười","🐱","小明：你每天做什么？|小猫：我吃饭、睡觉。|小明：你不工作吗？|小猫：睡觉就是我的工作！|小明：我也想做猫！","Mỗi ngày bạn làm gì?|Tôi ăn cơm, ngủ.|Bạn không làm việc à?|Ngủ chính là công việc của tôi!|Tôi cũng muốn làm mèo!","每天:Mỗi ngày|睡觉:Ngủ|工作:Làm việc|就是:Chính là"],["没有钱","Không có tiền","🍦","小红：你想吃什么？|小明：我想吃冰淇淋。|小红：那你去买吧！|小明：可是我没有钱。|小红：那你想想就好了。","Bạn muốn ăn gì?|Tôi muốn ăn kem.|Vậy đi mua đi!|Nhưng tôi không có tiền.|Vậy cứ tưởng tượng thôi.","冰淇淋:Kem|可是:Nhưng|钱:Tiền"],["作业","Bài tập về nhà","🐶","老师：你的作业呢？|学生：我的狗吃了。|老师：你家有狗吗？|学生：没有。|老师：……|学生：所以我也觉得很奇怪。","Bài tập của em đâu?|Chó của em ăn mất rồi.|Nhà em có chó à?|Không ạ.|……|Vì vậy em cũng thấy rất kỳ lạ.","作业:Bài tập|所以:Vì vậy|奇怪:Kỳ lạ"],["减肥","Giảm cân","🍰","妈妈：你不是要减肥吗？|女儿：是啊！|妈妈：那你为什么吃蛋糕？|女儿：因为蛋糕很好吃。|妈妈：你什么时候开始减肥？|女儿：明天！","Con chẳng phải muốn giảm cân sao?|Vâng!|Vậy sao con ăn bánh kem?|Vì bánh kem rất ngon.|Khi nào con bắt đầu giảm cân?|Ngày mai!","蛋糕:Bánh kem|因为:Bởi vì|明天:Ngày mai"],["谁最漂亮？","Ai đẹp nhất?","🪞","女儿：妈妈，我漂亮吗？|妈妈：你很漂亮。|女儿：你漂亮还是我漂亮？|妈妈：当然是我。|女儿：为什么？|妈妈：因为我是你妈妈！","Mẹ ơi, con có đẹp không?|Con rất đẹp.|Mẹ đẹp hay con đẹp?|Đương nhiên là mẹ.|Tại sao?|Vì mẹ là mẹ của con!","漂亮:Xinh đẹp|还是:Hay là|当然:Đương nhiên"],["学中文","Học tiếng Trung","📚","小明：你会说中文吗？|小红：会一点儿。|小明：你会写汉字吗？|小红：会。|小明：你会写什么字？|小红：一、二、三。|小明：还有呢？|小红：没有了。","Bạn biết nói tiếng Trung không?|Biết một chút.|Bạn biết viết chữ Hán không?|Biết.|Bạn biết viết chữ gì?|Một, hai, ba.|Còn nữa không?|Hết rồi.","一点儿:Một chút|汉字:Chữ Hán|会:Biết làm"],["现在几点？","Mấy giờ rồi?","⏰","妈妈：起床啦！|儿子：现在几点？|妈妈：七点了。|儿子：我再睡五分钟。|妈妈：你没有时间了！|儿子：那我再睡一分钟。","Dậy thôi!|Bây giờ mấy giờ?|Bảy giờ rồi.|Con ngủ thêm năm phút.|Con không còn thời gian nữa!|Vậy con ngủ thêm một phút.","起床:Thức dậy|再:Thêm, lại|分钟:Phút"],["买衣服","Mua quần áo","👕","客人：这件衣服多少钱？|老板：五百块。|客人：太贵了！便宜一点儿吧。|老板：四百九十九块。|客人：……|老板：便宜了一块钱啊！","Cái áo này bao nhiêu tiền?|Năm trăm tệ.|Đắt quá! Bớt một chút đi.|Bốn trăm chín mươi chín tệ.|……|Đã bớt một tệ rồi mà!","衣服:Quần áo|贵:Đắt|便宜:Rẻ|块:Đồng, tệ"],["生日","Sinh nhật","🎂","爸爸：生日快乐！|儿子：谢谢爸爸！|爸爸：你有什么愿望？|儿子：我不想上学。|爸爸：换一个吧。|儿子：那我希望老师不想上班。","Chúc mừng sinh nhật!|Cảm ơn bố!|Con có điều ước gì?|Con không muốn đi học.|Đổi điều khác đi.|Vậy con mong thầy cô không muốn đi làm.","愿望:Điều ước|换:Đổi|希望:Hy vọng|上班:Đi làm"],["男朋友","Bạn trai","🐕","妈妈：你有男朋友吗？|女儿：有啊！|妈妈：他叫什么名字？|女儿：小白。|妈妈：他多大了？|女儿：两岁。|妈妈：什么？！|女儿：他是我的狗啊！","Con có bạn trai chưa?|Có ạ!|Cậu ấy tên gì?|Tiểu Bạch.|Cậu ấy bao nhiêu tuổi?|Hai tuổi.|Cái gì?!|Đó là chó của con mà!","男朋友:Bạn trai|名字:Tên|两岁:Hai tuổi"]];
+const pronunciation=["Nǐ měitiān zuò shénme?|Wǒ chīfàn, shuìjiào.|Nǐ bù gōngzuò ma?|Shuìjiào jiù shì wǒ de gōngzuò!|Wǒ yě xiǎng zuò māo!","Nǐ xiǎng chī shénme?|Wǒ xiǎng chī bīngqílín.|Nà nǐ qù mǎi ba!|Kěshì wǒ méiyǒu qián.|Nà nǐ xiǎngxiang jiù hǎo le.","Nǐ de zuòyè ne?|Wǒ de gǒu chī le.|Nǐ jiā yǒu gǒu ma?|Méiyǒu.|……|Suǒyǐ wǒ yě juéde hěn qíguài.","Nǐ bú shì yào jiǎnféi ma?|Shì a!|Nà nǐ wèishénme chī dàngāo?|Yīnwèi dàngāo hěn hǎochī.|Nǐ shénme shíhou kāishǐ jiǎnféi?|Míngtiān!","Māma, wǒ piàoliang ma?|Nǐ hěn piàoliang.|Nǐ piàoliang háishi wǒ piàoliang?|Dāngrán shì wǒ.|Wèishénme?|Yīnwèi wǒ shì nǐ māma!","Nǐ huì shuō Zhōngwén ma?|Huì yìdiǎnr.|Nǐ huì xiě Hànzì ma?|Huì.|Nǐ huì xiě shénme zì?|Yī, èr, sān.|Hái yǒu ne?|Méiyǒu le.","Qǐchuáng la!|Xiànzài jǐ diǎn?|Qī diǎn le.|Wǒ zài shuì wǔ fēnzhōng.|Nǐ méiyǒu shíjiān le!|Nà wǒ zài shuì yì fēnzhōng.","Zhè jiàn yīfu duōshao qián?|Wǔbǎi kuài.|Tài guì le! Piányi yìdiǎnr ba.|Sìbǎi jiǔshíjiǔ kuài.|……|Piányi le yí kuài qián a!","Shēngrì kuàilè!|Xièxie bàba!|Nǐ yǒu shénme yuànwàng?|Wǒ bù xiǎng shàngxué.|Huàn yí ge ba.|Nà wǒ xīwàng lǎoshī bù xiǎng shàngbān.","Nǐ yǒu nánpéngyou ma?|Yǒu a!|Tā jiào shénme míngzi?|Xiǎobái.|Tā duō dà le?|Liǎng suì.|Shénme?!|Tā shì wǒ de gǒu a!"];
 const root=document.getElementById("readingLessons");
+const spoken=line=>line.split("：").slice(1).join("：").trim();
+function play(text){
+  if(!text || !/[\u3400-\u9fff]/.test(text)) return;
+  window.App.speak(text);
+}
+function button(label,parent,handler){const b=make("button",label,parent,"btn btn-secondary");b.type="button";b.addEventListener("click",handler);return b;}
 function make(tag,text,parent,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;parent.append(e);return e;}
 stories.forEach(([zh,vi,emoji,lines,translations,words],i)=>{
 const card=make("details","",root,"reading-story");
 make("summary",emoji+" "+(i+1)+". "+zh+" · "+vi,card);
-const text=lines.split("|"), meanings=translations.split("|");
+const text=lines.split("|"), meanings=translations.split("|"), pinyin=pronunciation[i].split("|");
+const controls=make("div","",card,"reading-controls");
+button("🔊 Nghe cả đoạn",controls,()=>play(text.map(spoken).filter(t=>/[\u3400-\u9fff]/.test(t)).join(" ")));
+button("■ Dừng",controls,()=>window.App.stopSpeak());
+const all=button("Hiện Pinyin",controls,()=>{
+  const show=all.getAttribute("aria-pressed")!=="true";
+  card.querySelectorAll(".reading-pinyin").forEach(p=>p.hidden=!show);
+  card.querySelectorAll(".reading-pinyin-toggle").forEach(b=>{b.textContent=show?"Ẩn Pinyin":"Hiện Pinyin";b.setAttribute("aria-pressed",String(show));});
+  all.textContent=show?"Ẩn toàn bộ Pinyin":"Hiện toàn bộ Pinyin";all.setAttribute("aria-pressed",String(show));
+});
+all.textContent="Hiện toàn bộ Pinyin";all.setAttribute("aria-pressed","false");
+card.addEventListener("toggle",()=>{if(!card.open)window.App.stopSpeak();});
 text.forEach((line,n)=>{
 const row=make("div","",card,"reading-line");
 const p=make("p",line,row,"reading-zh");p.lang="zh-CN";
+const roman=make("p",pinyin[n],row,"reading-pinyin");roman.hidden=true;
+const actions=make("div","",row,"reading-controls");
+if(/[\u3400-\u9fff]/.test(spoken(line)))button("🔊 Nghe câu",actions,()=>play(spoken(line)));
+const toggle=button("Hiện Pinyin",actions,()=>{
+  roman.hidden=!roman.hidden;toggle.textContent=roman.hidden?"Hiện Pinyin":"Ẩn Pinyin";toggle.setAttribute("aria-pressed",String(!roman.hidden));
+  const every=[...card.querySelectorAll(".reading-pinyin")].every(p=>!p.hidden);
+  all.setAttribute("aria-pressed",String(every));all.textContent=every?"Ẩn toàn bộ Pinyin":"Hiện toàn bộ Pinyin";
+});
+toggle.classList.add("reading-pinyin-toggle");toggle.setAttribute("aria-pressed","false");
 const reveal=make("details","",row);
 make("summary","Xem nghĩa",reveal);
 make("p",meanings[n],reveal,"reading-vi");
