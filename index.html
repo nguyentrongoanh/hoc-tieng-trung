@@ -26,6 +26,7 @@
     <button class="nav-tab" data-view="sentences">✍️ Đặt câu</button>
     <button class="nav-tab" data-view="mastery">✅ Kiểm tra</button>
     <button class="nav-tab" data-view="phrases">💬 Giao tiếp</button>
+    <button class="nav-tab" data-view="reading">📖 Đọc hội thoại</button>
     <button class="nav-tab" data-view="progress">📊 Tiến độ</button>
     <button class="nav-tab" data-view="manage">🗂 Quản lý thẻ</button>
     <button class="nav-tab" data-view="settings">⚙️ Cài đặt</button>
@@ -58,6 +59,21 @@
     <div id="phrasesContent"></div>
   </section>
 
+<section class="view" id="viewReading" aria-label="Đọc hội thoại" hidden>
+<h2 class="view-title">📖 Đọc hội thoại</h2><p class="muted">10 đoạn vui dành cho người mới · Đọc chữ Hán trước, mở nghĩa khi cần. Không có phiên âm.</p>
+<div id="readingLessons"></div></section>
+<style>
+#readingLessons{display:grid;gap:12px;max-width:760px;margin:auto}
+#readingLessons details.reading-story{border:1px solid rgba(128,128,128,.3);border-radius:16px;padding:16px;background:var(--card-bg,transparent)}
+#readingLessons summary{cursor:pointer;font-weight:700;line-height:1.6}
+#readingLessons .reading-zh{font-family:"LXGW WenKai","Noto Serif SC",serif;font-size:clamp(23px,4vw,30px);line-height:1.7;overflow-wrap:anywhere}
+#readingLessons .reading-line{padding:12px 0;border-bottom:1px solid rgba(128,128,128,.2)}
+#readingLessons .reading-line:nth-child(even){padding-left:12px}
+#readingLessons .reading-line p{margin:0 0 4px}
+#readingLessons .reading-vi{font-size:15px;line-height:1.5}
+#readingLessons .reading-vocab{margin-top:16px}
+#readingLessons .reading-vocab button{margin:4px;padding:8px 12px;white-space:normal}
+</style>
   <!-- 📊 Tiến độ -->
   <section class="view" id="viewProgress" aria-label="Tiến độ" hidden>
     <h2 class="view-title">📊 Tiến độ của bạn</h2>
@@ -384,11 +400,37 @@
 <script src="import.js"></script>
 <script src="quiz.js"></script>
 <script src="mastery.js?v=20261112-1"></script>
-<script src="lesson.js?v=20261114-3"></script>
+<script src="lesson.js?v=20261206-1"></script>
 <script src="sentences.js?v=20261112-5"></script>
 <script src="conversation.js?v=20261112-4"></script>
 <script src="phrases-data.js"></script>
 <script src="hacknao-data.js"></script>
 <script src="phrases.js"></script>
+<script>
+(() => {
+const stories=[["懒猫","Con mèo lười","🐱","小明：你每天做什么？|小猫：我吃饭、睡觉。|小明：你不工作吗？|小猫：睡觉就是我的工作！|小明：我也想做猫！","Mỗi ngày bạn làm gì?|Tôi ăn cơm, ngủ.|Bạn không làm việc à?|Ngủ chính là công việc của tôi!|Tôi cũng muốn làm mèo!","每天:Mỗi ngày|睡觉:Ngủ|工作:Làm việc|就是:Chính là"],["没有钱","Không có tiền","🍦","小红：你想吃什么？|小明：我想吃冰淇淋。|小红：那你去买吧！|小明：可是我没有钱。|小红：那你想想就好了。","Bạn muốn ăn gì?|Tôi muốn ăn kem.|Vậy đi mua đi!|Nhưng tôi không có tiền.|Vậy cứ tưởng tượng thôi.","冰淇淋:Kem|可是:Nhưng|钱:Tiền"],["作业","Bài tập về nhà","🐶","老师：你的作业呢？|学生：我的狗吃了。|老师：你家有狗吗？|学生：没有。|老师：……|学生：所以我也觉得很奇怪。","Bài tập của em đâu?|Chó của em ăn mất rồi.|Nhà em có chó à?|Không ạ.|……|Vì vậy em cũng thấy rất kỳ lạ.","作业:Bài tập|所以:Vì vậy|奇怪:Kỳ lạ"],["减肥","Giảm cân","🍰","妈妈：你不是要减肥吗？|女儿：是啊！|妈妈：那你为什么吃蛋糕？|女儿：因为蛋糕很好吃。|妈妈：你什么时候开始减肥？|女儿：明天！","Con chẳng phải muốn giảm cân sao?|Vâng!|Vậy sao con ăn bánh kem?|Vì bánh kem rất ngon.|Khi nào con bắt đầu giảm cân?|Ngày mai!","蛋糕:Bánh kem|因为:Bởi vì|明天:Ngày mai"],["谁最漂亮？","Ai đẹp nhất?","🪞","女儿：妈妈，我漂亮吗？|妈妈：你很漂亮。|女儿：你漂亮还是我漂亮？|妈妈：当然是我。|女儿：为什么？|妈妈：因为我是你妈妈！","Mẹ ơi, con có đẹp không?|Con rất đẹp.|Mẹ đẹp hay con đẹp?|Đương nhiên là mẹ.|Tại sao?|Vì mẹ là mẹ của con!","漂亮:Xinh đẹp|还是:Hay là|当然:Đương nhiên"],["学中文","Học tiếng Trung","📚","小明：你会说中文吗？|小红：会一点儿。|小明：你会写汉字吗？|小红：会。|小明：你会写什么字？|小红：一、二、三。|小明：还有呢？|小红：没有了。","Bạn biết nói tiếng Trung không?|Biết một chút.|Bạn biết viết chữ Hán không?|Biết.|Bạn biết viết chữ gì?|Một, hai, ba.|Còn nữa không?|Hết rồi.","一点儿:Một chút|汉字:Chữ Hán|会:Biết làm"],["现在几点？","Mấy giờ rồi?","⏰","妈妈：起床啦！|儿子：现在几点？|妈妈：七点了。|儿子：我再睡五分钟。|妈妈：你没有时间了！|儿子：那我再睡一分钟。","Dậy thôi!|Bây giờ mấy giờ?|Bảy giờ rồi.|Con ngủ thêm năm phút.|Con không còn thời gian nữa!|Vậy con ngủ thêm một phút.","起床:Thức dậy|再:Thêm, lại|分钟:Phút"],["买衣服","Mua quần áo","👕","客人：这件衣服多少钱？|老板：五百块。|客人：太贵了！便宜一点儿吧。|老板：四百九十九块。|客人：……|老板：便宜了一块钱啊！","Cái áo này bao nhiêu tiền?|Năm trăm tệ.|Đắt quá! Bớt một chút đi.|Bốn trăm chín mươi chín tệ.|……|Đã bớt một tệ rồi mà!","衣服:Quần áo|贵:Đắt|便宜:Rẻ|块:Đồng, tệ"],["生日","Sinh nhật","🎂","爸爸：生日快乐！|儿子：谢谢爸爸！|爸爸：你有什么愿望？|儿子：我不想上学。|爸爸：换一个吧。|儿子：那我希望老师不想上班。","Chúc mừng sinh nhật!|Cảm ơn bố!|Con có điều ước gì?|Con không muốn đi học.|Đổi điều khác đi.|Vậy con mong thầy cô không muốn đi làm.","愿望:Điều ước|换:Đổi|希望:Hy vọng|上班:Đi làm"],["男朋友","Bạn trai","🐕","妈妈：你有男朋友吗？|女儿：有啊！|妈妈：他叫什么名字？|女儿：小白。|妈妈：他多大了？|女儿：两岁。|妈妈：什么？！|女儿：他是我的狗啊！","Con có bạn trai chưa?|Có ạ!|Cậu ấy tên gì?|Tiểu Bạch.|Cậu ấy bao nhiêu tuổi?|Hai tuổi.|Cái gì?!|Đó là chó của con mà!","男朋友:Bạn trai|名字:Tên|两岁:Hai tuổi"]];
+const root=document.getElementById("readingLessons");
+function make(tag,text,parent,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;parent.append(e);return e;}
+stories.forEach(([zh,vi,emoji,lines,translations,words],i)=>{
+const card=make("details","",root,"reading-story");
+make("summary",emoji+" "+(i+1)+". "+zh+" · "+vi,card);
+const text=lines.split("|"), meanings=translations.split("|");
+text.forEach((line,n)=>{
+const row=make("div","",card,"reading-line");
+const p=make("p",line,row,"reading-zh");p.lang="zh-CN";
+const reveal=make("details","",row);
+make("summary","Xem nghĩa",reveal);
+make("p",meanings[n],reveal,"reading-vi");
+});
+const vocab=make("details","",card,"reading-vocab");
+make("summary","Từ vựng hỗ trợ",vocab);
+words.split("|").forEach(word=>{
+const [han,meaning]=word.split(":");
+const b=make("button",han,vocab,"btn btn-secondary");b.type="button";b.setAttribute("aria-pressed","false");
+b.addEventListener("click",()=>{const open=b.getAttribute("aria-pressed")==="true";b.textContent=open?han:han+" · "+meaning;b.setAttribute("aria-pressed",String(!open));});
+});
+});
+})();
+</script>
 </body>
 </html>
