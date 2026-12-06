@@ -1044,7 +1044,7 @@
     state.index = (state.index + delta + cards.length) % cards.length;
     saveState();
     setSRSButtonsEnabled(false);
-    advanceWithFade(() => { recallEncounter(); saveState(); render(); offerRecall(); });
+    advanceWithFade(() => { recallEncounter(); saveState(); render(); });
   }
 
   // Sinh một thứ tự ngẫu nhiên (hoán vị) cho bộ, dùng cho chế độ Lướt.
