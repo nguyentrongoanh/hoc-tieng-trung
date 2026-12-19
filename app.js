@@ -1635,6 +1635,19 @@
   window.App = {
     recallDueCount() { return WritingRecall.due(state).length; },
     refreshRecall() { renderRecall(); },
+    courseDecks(category) {
+      return Object.keys(DECKS).filter(id => categoryOf(id) === category).map(id => {
+        const counts = SRS.countsFor(getDeckCards(id), state.srs[id] || {});
+        return { id, name: DECKS[id].name, current: state.deckId === id,
+          total: counts.total, reviewed: counts.total - counts.new };
+      });
+    },
+    openDeck(id) {
+      if (!DECKS[id] || id === state.deckId) return;
+      state.deckId = id;
+      populateDeckSelect();
+      deckSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    },
     hskProgress() {
       return window.HSK1.progress(state, key => JSON.parse(localStorage.getItem(key)));
     },

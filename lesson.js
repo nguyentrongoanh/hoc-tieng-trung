@@ -108,6 +108,10 @@
     if (!c) return;
     const due = window.App ? window.App.dueCount() : 0;
     const hsk = window.App.hskProgress();
+    const lessons = window.App.courseDecks("yuefei");
+    const total = lessons.reduce((n, d) => n + d.total, 0);
+    const reviewed = lessons.reduce((n, d) => n + d.reviewed, 0);
+    const selected = lessons.find(d => d.current) || lessons.find(d => d.reviewed < d.total) || lessons[0];
     const recallDue = window.App.recallDueCount();
     const started = !!ls.started;
     const done = !!ls.completed;
@@ -130,13 +134,25 @@
         <h2>Hôm nay, mình học gì?</h2>
         <p>Nhớ mặt chữ, viết thành câu và kiểm tra điều mình đã học.</p>
       </section>
+      ${lessons.length ? `<section class="hsk-overview yf-home" aria-labelledby="yfTitle">
+        <h3 id="yfTitle">YueFei · HSK 1</h3>
+        <div class="yf-stats"><span>${lessons.length} bài · ${total} thẻ</span><span>Đã ôn ${reviewed}/${total} thẻ</span></div>
+        <progress value="${reviewed}" max="${total}" aria-label="Thẻ YueFei đã ôn"></progress>
+        <div class="yf-picker">
+          <select id="yfLesson" aria-label="Chọn bài YueFei">
+            ${lessons.map(d => `<option value="${d.id}" ${d === selected ? "selected" : ""}>${d.name}</option>`).join("")}
+          </select>
+          <button class="btn btn-primary" data-act="yuefei">Vào học →</button>
+        </div>
+        <div id="yfStatus" aria-live="polite"></div>
+      </section>` : ""}
       <section class="hsk-overview" aria-label="Tiến độ HSK1">
         <h3>HSK1 2.0 · Trọn bộ ${hsk.total} từ</h3>
         <p>10 bài × 15 từ · Học lần lượt từ Bài 01 trong danh sách bộ thẻ.</p>
         <progress value="${hsk.passed}" max="${hsk.total}" aria-label="Từ đã đạt đủ ba tiêu chí kiểm tra"></progress>
         <p><strong>${hsk.reviewed}/${hsk.total}</strong> từ đã ôn · <strong>${hsk.passed}/${hsk.total}</strong> từ đã đạt kiểm tra.</p>
         <p class="muted">Mỗi từ chỉ tính một lần, kể cả học ở nhiều bộ. “Đã ôn” là đã đánh giá thẻ; “đã đạt” là qua đủ ba phần kiểm tra.</p>
-        <button class="btn btn-secondary" data-act="open-decks">Chọn bài HSK1 →</button>
+        <button class="btn btn-secondary" data-act="hsk-course">Chọn bài HSK 1 2.0 →</button>
         <small>Phiên bản 150 từ, không phải HSK 3.0. <a href="https://www.chinesetest.cn/HSK/1?type=2" target="_blank" rel="noopener">Phạm vi từ vựng</a></small>
       </section>
       ${recallDue ? `<section class="hsk-overview"><h3>${recallDue} từ cần viết lại từ trí nhớ</h3><p>Thử viết theo nghĩa và pinyin trước khi nhìn mẫu.</p><button class="btn btn-primary" data-act="open-decks">Vào ôn viết →</button></section>` : ""}
@@ -161,6 +177,15 @@
       </details>
       <div class="home-footer"><span>Tiến độ và công cụ của bạn</span><button class="btn btn-ghost" data-act="open-progress">Xem tiến độ</button><button class="btn btn-ghost" data-act="open-manage">Nhập / sửa thẻ</button></div>
       ${storageBlocked ? `<p class="warn">⚠️ Không ghi được tiến độ (bộ nhớ bị chặn). Tiến độ chỉ được giữ trong lần mở này.</p>` : ""}`;
+    const picker = $("yfLesson");
+    if (picker) {
+      const showStatus = () => {
+        const d = lessons[picker.selectedIndex];
+        $("yfStatus").textContent = `Bài này đã ôn ${d.reviewed}/${d.total} thẻ`;
+      };
+      picker.addEventListener("change", showStatus);
+      showStatus();
+    }
   }
 
   function startLesson() {
@@ -550,6 +575,12 @@
     const el = e.target.closest("[data-act]");
     if (!el) return;
     const act = el.dataset.act;
+    if (act === "yuefei" || act === "hsk-course") {
+      const decks = window.App.courseDecks("hsk");
+      window.App.openDeck(act === "yuefei" ? $("yfLesson").value : (decks.find(d => d.current) || decks[0]).id);
+      setView("decks");
+      return;
+    }
     if (act.startsWith("open-")) { setView(act.slice(5)); return; }
     if (act === "start") startLesson();
     else if (act === "continue") continueLesson();
