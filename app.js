@@ -158,10 +158,17 @@
   }
 
   // ---------- UI: populate ----------
+  function categoryOf(id) {
+    if (id === CUSTOM_DECK_ID || state.importedDecks[id]) return "mine";
+    if (id.startsWith("yuefei_hsk1_")) return "yuefei";
+    if (id.startsWith("hsk1_v2_")) return "hsk";
+    return "topic";
+  }
+
   function populateDeckSelect() {
     deckSelect.innerHTML = "";
 
-    const categoryOf = id => id.startsWith("hsk1_v2_") ? "hsk" : (id === CUSTOM_DECK_ID || state.importedDecks[id]) ? "mine" : "topic";
+
     const selectedCategory = categoryOf(state.deckId);
     $("deckCategory").value = selectedCategory;
     const groups = new Map();
@@ -171,7 +178,7 @@
       groups.get(group).appendChild(opt);
     }
     for (const [id, d] of Object.entries(DECKS)) {
-      append(id, d.name, d.cards, categoryOf(id) === "hsk" ? "HSK1 · 2.0 · 150 từ" : d.name.includes("Hội thoại") ? "Theo chủ đề · Hội thoại" : "Theo chủ đề · Từ vựng");
+      append(id, d.name, d.cards, categoryOf(id) === "yuefei" ? "YueFei · HSK 1 · 15 bài" : categoryOf(id) === "hsk" ? "HSK1 · 2.0 · 150 từ" : d.name.includes("Hội thoại") ? "Theo chủ đề · Hội thoại" : "Theo chủ đề · Từ vựng");
     }
     append(CUSTOM_DECK_ID, "Của tôi", state.customCards, "Của tôi");
     for (const [id, d] of Object.entries(state.importedDecks)) append(id, d.name, d.cards, "Đã nhập");
@@ -1112,7 +1119,7 @@
   // ---------- Events ----------
   $("deckCategory").addEventListener("change", event => {
     const category = event.target.value;
-    state.deckId = category === "hsk" ? window.HSK1.lessons[0].id : category === "mine" ? CUSTOM_DECK_ID : Object.keys(DECKS).find(id => !id.startsWith("hsk1_v2_"));
+    state.deckId = category === "mine" ? CUSTOM_DECK_ID : Object.keys(DECKS).find(id => categoryOf(id) === category);
     state.index = 0; populateDeckSelect(); randomizeOrder(state.deckId); rebuildQueue(); saveState(); render();
   });
   deckSelect.addEventListener("change", () => {
