@@ -211,7 +211,7 @@
     submit.type = "submit";
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const ok = performance.now() < deadline && normalize(input.value) === normalize(current.pinyin);
+      const ok = performance.now() < deadline && current.pinyin.split("/").some(reading => normalize(input.value) === normalize(reading));
       finish(ok, ok ? "Đạt cả ba tiêu chí." : "Chưa đạt phần pinyin.");
     });
     input.focus();
